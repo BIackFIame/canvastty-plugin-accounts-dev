@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
-Requires the CanvasTTY core with plugin API v2 and `launch.delegable`: the upcoming release after 1.7.0.
+- Target CanvasTTY 2.0.0, declare the CanvasTTY platform and document installation and integration checks.
+- Subscription pools use separate local sign-ins. Version 2.0 supplies no per-home limits, so pool quotas remain unknown. Cross-plugin sharing and brokered calls require a custom host.
+
+## Earlier development notes
 
 ### What you'll notice
 

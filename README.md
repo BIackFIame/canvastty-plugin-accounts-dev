@@ -1,8 +1,12 @@
 # CanvasTTY Accounts
 
-> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-accounts).
+**Install in [CanvasTTY 2.0.0](https://github.com/howdeploy/CanvasTTY/releases/tag/v2.0.0)** · Plugin 0.1.1 · API v2
 
-> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and `launch.delegable`): the combined development core. This build is incompatible with 1.8.x. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
+In **Settings → Plugins**, paste `https://github.com/BIackFIame/canvastty-plugin-accounts-dev` and choose **Inspect**. Review the permissions before installing. To start the service, review its native code separately under **Settings → Agents → Extension native code**.
+
+**Development build.** This shares the [main package](https://github.com/BIackFIame/canvastty-plugin-accounts) ID. Install only one variant. Subscription pools use separate local sign-ins. Version 2.0 supplies no per-home limits, so pool quotas remain unknown. Cross-plugin sharing and brokered calls require a custom host.
+
+Some features below require a custom host. The [source template](scripts/experimental.json) preserves these declarations. For local testing, `npm run build -- --experimental` overwrites the manifest for that host. Run `npm run build` to restore the 2.0 package before publishing.
 
 [Русский](README.ru.md)
 
@@ -68,9 +72,7 @@ Launch with *Model account → <agent> pool* (or an orchestrator's `launchOption
 and the launch gets the signed-in account with the most quota left: an exactly read quota first, then an estimated one,
 then unknown, an account running low last; accounts used up (until their reset, or a reset that comes early), signed
 out, or already running a card are skipped. One card per account at a time, because each sign-in's refresh token can be
-used only once; a restored card continues on its own account. Quotas come from CanvasTTY (`limits.get {provider, home}`,
-needs `limits:read`), which reads at most 32 account homes per plugin; the others show "unknown". `list_routes` lists
-pool accounts as `kind: "subscription"` with quota and trust, and `pick_account` picks from the pool first.
+used only once; a restored card continues on its own account. On CanvasTTY 2.0.0, shared provider limits are never assigned to individual pool members. Quota-based selection requires a custom core supporting `limits.get {provider, home}`.
 
 Pool accounts run on this computer only (a worktree is fine): a sign-in is never copied to another machine. Qwen Code
 cannot have a pool (no variable moves its home; its free OAuth tier closed), nor OpenCode Go (it is an API key: add it as
@@ -162,3 +164,9 @@ npm test
 ```
 
 After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).
+
+To run integration checks, point to a local CanvasTTY checkout at tag `v2.0.0`.
+
+```sh
+CANVASTTY_REPO=/path/to/CanvasTTY npm test
+```

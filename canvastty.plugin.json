@@ -1,8 +1,8 @@
 {
   "apiVersion": 2,
   "id": "canvastty-accounts",
-  "name": "CanvasTTY Accounts",
-  "version": "0.1.0",
+  "name": "CanvasTTY Accounts (Dev)",
+  "version": "0.1.1",
   "description": "Any agent on any model: run Claude Code, Codex, OpenCode, Qwen Code or Kimi on a local Ollama model, Ollama Cloud, Z.AI, MiniMax, OpenRouter or any compatible API, chosen per launch as a Model account, with reasoning effort per launch. GLM and MiniMax Coding Plans are subscriptions with a key: several accounts per plan form a pool that picks the one with the most quota left. Orchestrators list and pick accounts for subagents. The agents' own sign-ins and ~/.claude, ~/.codex, ~/.ollama stay untouched.",
   "description.ru": "Любой агент на любой модели: Claude Code, Codex, OpenCode, Qwen Code или Kimi на локальной модели Ollama, в Ollama Cloud, Z.AI, MiniMax, OpenRouter или любом совместимом API — учётная запись модели выбирается при запуске, как и глубина рассуждений. Тарифы GLM и MiniMax Coding Plan — подписки по ключу: несколько учётных записей одного тарифа образуют пул, который берёт запись с наибольшим остатком квоты. Оркестраторы видят и выбирают учётные записи для субагентов. Собственные входы агентов и ~/.claude, ~/.codex, ~/.ollama не меняются.",
   "author": "CanvasTTY contributors",
@@ -11,26 +11,24 @@
     "secrets",
     "launch:contribute",
     "tools:agents",
-    "limits:read",
     "sessions:events",
-    "sessions:launch",
-    "usage:read"
+    "sessions:launch"
   ],
   "coreFiles": [
     {
       "path": "README.md",
-      "bytes": 13642,
-      "sha256": "4bf06a9ef9f5f3121e7c9bdf1753ca1f3e1f6497c45293ae379fbf2a256df9d7"
+      "bytes": 14166,
+      "sha256": "41ba4efdecd02caed3ad90fac3789960db6795d41277782e9264c1736914ec38"
     },
     {
       "path": "README.ru.md",
-      "bytes": 22104,
-      "sha256": "2ead6ce49eee9bcbd4fd5d223abcf5f2c8484b8afe5c4623fd66010d3d760705"
+      "bytes": 22987,
+      "sha256": "0a9f0caf7920c18643689e7e9c07149f918f9f4269cd86135f0ed98d837a997a"
     },
     {
       "path": "services/accounts.mjs",
-      "bytes": 237001,
-      "sha256": "2a83de548c10e7dad21356f02e6e1de12ebeefee2c15d631a26721901b49b316"
+      "bytes": 236974,
+      "sha256": "afeba18eaa87bf5c739e9a8eebbf8c72e6ba4ed04793b7b71121be5e86fa0658"
     },
     {
       "path": "settings/accounts.html",
@@ -54,7 +52,6 @@
       "title": "Accounts",
       "description": "Prepares launches on a chosen model account and answers orchestrators' route questions.",
       "entry": "services/accounts.mjs",
-      "brokerable": true,
       "launch": {
         "appliesTo": [
           "claude",
@@ -76,15 +73,11 @@
                 "value": "none",
                 "label": "The agent's own sign-in"
               }
-            ],
-            "visibleTo": [
-              "canvastty-assistant"
             ]
           },
           {
             "key": "model",
             "label": "Model",
-            "label.ru": "Модель",
             "kind": "select",
             "optionsFrom": "service",
             "default": "default",
@@ -93,9 +86,6 @@
                 "value": "default",
                 "label": "The account's model (a plan's newest unless you chose one)"
               }
-            ],
-            "visibleTo": [
-              "canvastty-assistant"
             ]
           },
           {
@@ -244,18 +234,6 @@
             "orchestrator"
           ]
         }
-      ],
-      "shares": [
-        {
-          "method": "accounts.routes",
-          "description": "Model account routes and subscription pools (pool:<agent>, pool:glm, pool:minimax) with each account's quota and state; host names, account ids and your labels only, never keys, homes or paths.",
-          "dataClass": "D1"
-        },
-        {
-          "method": "accounts.quota",
-          "description": "Each model account's, pool account's and coding-plan account's quota, the tokens each pool account used in the last 5 h, and agents whose own sign-in CanvasTTY saw used up; no keys, homes or paths.",
-          "dataClass": "D1"
-        }
       ]
     }
   ],
@@ -272,5 +250,9 @@
       }
     }
   ],
-  "settingsContribution": "settings"
+  "settingsContribution": "settings",
+  "platforms": [
+    "canvastty"
+  ],
+  "minHostVersion": "2.0.0"
 }

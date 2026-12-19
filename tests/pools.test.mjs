@@ -480,7 +480,7 @@ test('limit.exhausted: provider-wide (the default login) is remembered and shown
 });
 
 test('manifest (core-all line): shares for routes and quota with a data class, usage:read, the account field visible to the Assistant only', async () => {
-  const manifest = JSON.parse(await readFile(new URL('../canvastty.plugin.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(await readFile(new URL('../scripts/experimental.json', import.meta.url), 'utf8'));
   const shares = manifest.services[0].shares;
   assert.deepEqual(shares.map(entry => [entry.method, entry.dataClass]), [['accounts.routes', 'D1'], ['accounts.quota', 'D1']]);
   for (const entry of shares) assert.match(entry.description, /no keys|never keys/u);
