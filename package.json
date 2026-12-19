@@ -1,7 +1,7 @@
 {
   "license": "MIT",
   "name": "canvastty-plugin-accounts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "CanvasTTY plugin: model accounts — any agent CLI on any model (Ollama, Ollama Cloud, Z.AI, MiniMax, OpenRouter, compatible APIs), reasoning effort per launch, and account routes for orchestrators.",

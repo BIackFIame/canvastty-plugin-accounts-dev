@@ -573,7 +573,7 @@ export class PoolService {
       const text = errorText(error);
       if (/unknown (host )?method/iu.test(text) || /does not have the (limits:read|launch:contribute) permission/iu.test(text)) {
         this.limits = { state: 'no', retryAt: started + LIMITS_RETRY_MS };
-        state.limitsNote = /permission/iu.test(text) ? 'CanvasTTY lets this plugin read quotas only with the limits:read permission' : 'this CanvasTTY cannot read quotas for account homes yet';
+        state.limitsNote = /permission/iu.test(text) ? 'Per-account quotas are unavailable in this build' : 'this CanvasTTY cannot read quotas for account homes yet';
       } else if (/at most \d+ account homes/iu.test(text)) {
         state.limitsNote = `CanvasTTY reads quotas for at most ${CORE_HOME_LIMIT} accounts per plugin; this one stays unknown`;
       } else {

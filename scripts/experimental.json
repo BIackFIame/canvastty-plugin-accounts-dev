@@ -1,0 +1,268 @@
+{
+  "apiVersion": 2,
+  "id": "canvastty-accounts",
+  "name": "CanvasTTY Accounts (Dev)",
+  "version": "0.1.1",
+  "description": "Any agent on any model: run Claude Code, Codex, OpenCode, Qwen Code or Kimi on a local Ollama model, Ollama Cloud, Z.AI, MiniMax, OpenRouter or any compatible API, chosen per launch as a Model account, with reasoning effort per launch. GLM and MiniMax Coding Plans are subscriptions with a key: several accounts per plan form a pool that picks the one with the most quota left. Orchestrators list and pick accounts for subagents. The agents' own sign-ins and ~/.claude, ~/.codex, ~/.ollama stay untouched.",
+  "description.ru": "Любой агент на любой модели: Claude Code, Codex, OpenCode, Qwen Code или Kimi на локальной модели Ollama, в Ollama Cloud, Z.AI, MiniMax, OpenRouter или любом совместимом API — учётная запись модели выбирается при запуске, как и глубина рассуждений. Тарифы GLM и MiniMax Coding Plan — подписки по ключу: несколько учётных записей одного тарифа образуют пул, который берёт запись с наибольшим остатком квоты. Оркестраторы видят и выбирают учётные записи для субагентов. Собственные входы агентов и ~/.claude, ~/.codex, ~/.ollama не меняются.",
+  "author": "CanvasTTY contributors",
+  "permissions": [
+    "storage",
+    "secrets",
+    "launch:contribute",
+    "tools:agents",
+    "limits:read",
+    "sessions:events",
+    "sessions:launch",
+    "usage:read"
+  ],
+  "coreFiles": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "README.ru.md"
+    },
+    {
+      "path": "services/accounts.mjs"
+    },
+    {
+      "path": "settings/accounts.html"
+    },
+    {
+      "path": "settings/accounts.js"
+    },
+    {
+      "path": "settings/accounts.css"
+    }
+  ],
+  "services": [
+    {
+      "id": "accounts",
+      "title": "Accounts",
+      "description": "Prepares launches on a chosen model account and answers orchestrators' route questions.",
+      "entry": "services/accounts.mjs",
+      "brokerable": true,
+      "launch": {
+        "appliesTo": [
+          "claude",
+          "codex",
+          "opencode",
+          "qwen",
+          "kimi",
+          "grok"
+        ],
+        "fields": [
+          {
+            "key": "account",
+            "label": "Model account",
+            "kind": "select",
+            "optionsFrom": "service",
+            "default": "none",
+            "options": [
+              {
+                "value": "none",
+                "label": "The agent's own sign-in"
+              }
+            ],
+            "visibleTo": [
+              "canvastty-assistant"
+            ]
+          },
+          {
+            "key": "model",
+            "label": "Model",
+            "label.ru": "Модель",
+            "kind": "select",
+            "optionsFrom": "service",
+            "default": "default",
+            "options": [
+              {
+                "value": "default",
+                "label": "The account's model (a plan's newest unless you chose one)"
+              }
+            ],
+            "visibleTo": [
+              "canvastty-assistant"
+            ]
+          },
+          {
+            "key": "effort",
+            "label": "Reasoning effort",
+            "kind": "select",
+            "default": "default",
+            "options": [
+              {
+                "value": "default",
+                "label": "Default"
+              },
+              {
+                "value": "minimal",
+                "label": "Minimal (Codex)"
+              },
+              {
+                "value": "low",
+                "label": "Low — faster and cheaper"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "high",
+                "label": "High — more careful, slower"
+              },
+              {
+                "value": "xhigh",
+                "label": "Extra high"
+              },
+              {
+                "value": "max",
+                "label": "Max (Claude Code) — most expensive"
+              }
+            ]
+          },
+          {
+            "key": "trustFolder",
+            "label": "I trust this folder (skip the agent's folder question for this account)",
+            "kind": "boolean",
+            "default": false
+          }
+        ],
+        "delegable": true
+      },
+      "tools": [
+        {
+          "name": "list_routes",
+          "description": "List the person's model accounts you can start a subagent on: agent (provider), account, model, where it runs, and whether it is ready now (key saved, Ollama running, model installed with tool calling, plan quota not used up) or why not, and the plan's quota where it is known (percent left, reset time, how old the read is; unknown is not used up). A ready route has launchOptions: pass them unchanged to spawn_agent with the same provider. Subscription pools (kind \"subscription\") list the person's own extra sign-ins per agent (Claude Code, Codex, Grok, Kimi) and their coding-plan keys (GLM Coding Plan, MiniMax Coding Plan: rows with \"plan\", for Claude Code and OpenCode, several cards per account up to the person's limit) with their quota; launchOptions {\"canvastty-accounts\":{\"account\":\"pool:<agent>\"}} (or \"pool:glm\", \"pool:minimax\") lets the pool pick the account with the most room at launch. The agent's default CLI sign-in is not listed: spawn_agent without launchOptions uses it.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "description": "Only this agent: claude, codex, grok, opencode, qwen or kimi."
+              },
+              "model": {
+                "type": "string",
+                "description": "Only accounts whose model name contains this text."
+              },
+              "effort": {
+                "type": "string",
+                "description": "Reasoning effort to put into launchOptions: default, minimal, low, medium, high, xhigh or max (as the agent supports)."
+              },
+              "dataClass": {
+                "type": "string",
+                "enum": [
+                  "D0",
+                  "D1",
+                  "D2",
+                  "D3"
+                ],
+                "description": "The task's data class, if known: pool accounts the person trusts below it are skipped (strict) or ranked last (warn)."
+              },
+              "dataClassMode": {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "warn",
+                  "off"
+                ],
+                "description": "The person's data-check mode for dataClass (default warn)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "roles": [
+            "orchestrator"
+          ]
+        },
+        {
+          "name": "pick_account",
+          "description": "Pick the account a subagent of this agent should run on: from the agent's subscription pool first (the person's own sign-ins: the free one with the most quota left, reserved for a minute so parallel picks spread), then for Claude Code and OpenCode the person's coding plans (GLM, MiniMax: the account with the most quota left, under its card limit), else the model accounts, the first ready one in the person's order, skipping accounts that cannot work right now (no key, Ollama not running, model missing, plan quota used up), with the reason. Returns spawn: { provider, launchOptions } to pass to spawn_agent. An error means no account is ready: spawn without launchOptions to use the agent's own sign-in, or ask the person.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "description": "The agent: claude, codex, grok, opencode, qwen or kimi."
+              },
+              "model": {
+                "type": "string",
+                "description": "Prefer accounts whose model name contains this text."
+              },
+              "effort": {
+                "type": "string",
+                "description": "Reasoning effort: default, minimal, low, medium, high, xhigh or max (as the agent supports)."
+              },
+              "dataClass": {
+                "type": "string",
+                "enum": [
+                  "D0",
+                  "D1",
+                  "D2",
+                  "D3"
+                ],
+                "description": "The task's data class, if known: pool accounts the person trusts below it are skipped (strict) or ranked last (warn)."
+              },
+              "dataClassMode": {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "warn",
+                  "off"
+                ],
+                "description": "The person's data-check mode for dataClass (default warn)."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "pool",
+                  "accounts"
+                ],
+                "description": "any (default): the agent's subscription pool and coding plans first, then model accounts; pool: only those subscriptions; accounts: only model accounts."
+              }
+            },
+            "required": [
+              "provider"
+            ],
+            "additionalProperties": false
+          },
+          "roles": [
+            "orchestrator"
+          ]
+        }
+      ],
+      "shares": [
+        {
+          "method": "accounts.routes",
+          "description": "Model account routes and subscription pools (pool:<agent>, pool:glm, pool:minimax) with each account's quota and state; host names, account ids and your labels only, never keys, homes or paths.",
+          "dataClass": "D1"
+        },
+        {
+          "method": "accounts.quota",
+          "description": "Each model account's, pool account's and coding-plan account's quota, the tokens each pool account used in the last 5 h, and agents whose own sign-in CanvasTTY saw used up; no keys, homes or paths.",
+          "dataClass": "D1"
+        }
+      ]
+    }
+  ],
+  "contributions": [
+    {
+      "id": "settings",
+      "kind": "canvas-app",
+      "title": "Model accounts",
+      "description": "Model accounts for agents: Ollama, Ollama Cloud, Z.AI, MiniMax, OpenRouter and compatible APIs.",
+      "entry": "settings/accounts.html",
+      "defaultSize": {
+        "width": 780,
+        "height": 660
+      }
+    }
+  ],
+  "settingsContribution": "settings",
+  "platforms": [
+    "canvastty"
+  ],
+  "minHostVersion": "2.0.0"
+}
