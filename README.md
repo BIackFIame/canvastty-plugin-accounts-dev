@@ -1,6 +1,8 @@
 # CanvasTTY Accounts
 
-> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and `launch.delegable`): the upcoming release after 1.7.0. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
+> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-accounts).
+
+> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and `launch.delegable`): the combined development core. This build is incompatible with 1.8.x. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
 
 [Русский](README.ru.md)
 
@@ -147,3 +149,16 @@ Claude `--settings`); the Auto downgrade and `trustedFolder` need the Auto profi
 `ESBUILD=/path/to/esbuild node scripts/build.mjs` builds `services/accounts.mjs` and `settings/accounts.js` and stamps
 the manifest. `npm test` runs the tests (set `CANVASTTY_REPO` to a CanvasTTY checkout to also run its manifest
 validator).
+
+## Verify a checkout
+
+From the repository root with Node.js 24, run the focused check or the full suite.
+
+```sh
+# Check quota-based account selection
+node --experimental-strip-types --test tests/pools.test.mjs
+
+npm test
+```
+
+After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).
