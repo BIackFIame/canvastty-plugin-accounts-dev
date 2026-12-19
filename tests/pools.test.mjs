@@ -46,7 +46,7 @@ const unavailable = (provider, reason, at) => ({ state: 'ready', snapshot: { fet
 async function fixture(t, { limits = 'yes', events = true } = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), 'canvastty-pools-data-'));
   const project = await mkdtemp(join(tmpdir(), 'canvastty-pools-project-'));
-  t.after(async () => { await rm(dataDir, { recursive: true, force: true }); await rm(project, { recursive: true, force: true }); });
+  t.after(async () => { await rm(dataDir, { recursive: true, force: true, maxRetries: 3 }); await rm(project, { recursive: true, force: true, maxRetries: 3 }); });
   let now = Date.parse('2026-10-21T10:00:00Z');
   const storage = {};
   const logs = [];
